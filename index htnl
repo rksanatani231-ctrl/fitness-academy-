@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>Fitness Academy</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:#eee;font-family:Arial,sans-serif}
+header{padding:24px 20px;background:#111;border-bottom:1px solid #292929}
+.logo{color:#d8b477;font-size:12px;letter-spacing:4px}
+h1{font-size:29px;margin:12px 0 5px}
+p{color:#aaa;line-height:1.65}
+nav{display:flex;overflow-x:auto;gap:8px;padding:12px;background:#111;position:sticky;top:0;z-index:5}
+button{background:#222;color:#ddd;border:1px solid #333;border-radius:9px;padding:11px 15px;cursor:pointer}
+button.active,.gold{background:#c5a46d;color:#111;border-color:#c5a46d}
+main{padding:18px;max-width:850px;margin:auto}
+.card{background:#151515;border:1px solid #292929;border-radius:14px;padding:17px;margin:12px 0}
+.card h3{margin-top:0;color:#e3c28c}
+.small{font-size:12px;color:#999}
+.progress{height:8px;background:#333;border-radius:20px;overflow:hidden}
+.progress div{height:100%;background:#c5a46d;width:0}
+input{width:100%;padding:13px;background:#171717;color:white;border:1px solid #444;border-radius:9px;margin:10px 0}
+h2{font-size:22px}
+ul{color:#bbb;line-height:1.9;padding-left:20px}
+.lesson{display:none}
+.lesson.show{display:block}
+.answer{display:block;width:100%;text-align:left;margin:8px 0}
+footer{text-align:center;color:#666;padding:30px;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">FITNESS ACADEMY / EST. 2026</div>
+ <h1>MASTER THE SCIENCE<br>OF FITNESS.</h1>
+ <p>Learn. Understand. Apply. Become a knowledgeable fitness professional.</p>
+ <div class="card">
+  <div style="display:flex;justify-content:space-between">
+   <b>Your learning progress</b><b id="percent">0%</b>
+  </div>
+  <br><div class="progress"><div id="bar"></div></div>
+  <p class="small" id="completed">0 of 8 modules completed</p>
+ </div>
+</header>
+
+<nav>
+ <button class="active" onclick="tab('home',this)">Home</button>
+ <button onclick="tab('courses',this)">Courses</button>
+ <button onclick="tab('library',this)">Exercises</button>
+ <button onclick="tab('quiz',this)">Quiz</button>
+ <button onclick="tab('about',this)">About</button>
+</nav>
+
+<main>
+
+<section id="home" class="lesson show">
+ <h2>Welcome to your academy.</h2>
+ <p>Build your understanding of human movement, resistance training and fitness science, one subject at a time.</p>
+ <div class="card">
+  <h3>YOUR LEARNING PATH</h3>
+  <p>Begin with anatomy, understand training principles, then study programming, nutrition and coaching.</p>
+  <button class="gold" onclick="tab('courses',document.querySelectorAll('nav button')[1])">Start learning →</button>
+ </div>
+ <div class="card">
+  <h3>What you will master</h3>
+  <ul>
+   <li>Major muscle groups and their functions</li>
+   <li>Exercise technique and biomechanics</li>
+   <li>Strength and resistance training principles</li>
+   <li>Recovery and nutrition fundamentals</li>
+   <li>Fitness assessment and coaching ethics</li>
+  </ul>
+ </div>
+</section>
+
+<section id="courses" class="lesson">
+ <h2>Professional Learning Courses</h2>
+ <div id="courseList"></div>
+</section>
+
+<section id="lesson" class="lesson">
+ <button onclick="tab('courses',document.querySelectorAll('nav button')[1])">← All courses</button>
+ <div id="lessonContent"></div>
+</section>
+
+<section id="library" class="lesson">
+ <h2>Exercise Knowledge Library</h2>
+ <p>Search exercises and learn their movement patterns and primary muscles.</p>
+ <input id="search" placeholder="Search chest, squat, row..." oninput="searchExercises()">
+ <div id="exerciseList"></div>
+</section>
+
+<section id="quiz" class="lesson">
+ <h2>Test Your Knowledge</h2>
+ <p>Check what you have learned.</p>
+ <div class="card">
+  <div id="question">Press start to begin your knowledge test.</div>
+  <div id="answers"></div>
+  <p id="feedback"></p>
+  <button class="gold" id="next" onclick="startQuiz()">Start quiz</button>
+  <p id="score"></p>
+ </div>
+</section>
+
+<section id="about" class="lesson">
+ <h2>About this academy</h2>
+ <div class="card">
+  <h3>Our philosophy</h3>
+  <p>Good fitness knowledge comes from understanding anatomy, physiology, biomechanics, training research and responsible coaching.</p>
+  <p>This is an educational learning tool, not a professional certification or substitute for supervised practical training.</p>
+ </div>
+ <div class="card">
+  <h3>Important safety principles</h3>
+  <ul>
+   <li>Learn technique before increasing resistance.</li>
+   <li>Never ignore pain, dizziness or unusual symptoms.</li>
+   <li>Allow sufficient recovery between demanding sessions.</li>
+   <li>Seek qualified supervision for practical training.</li>
+   <li>Respect individual differences and avoid unsafe training advice.</li>
+  </ul>
+ </div>
+ <button onclick="resetProgress()">Reset learning progress</button>
+</section>
+
+</main>
+<footer>FITNESS ACADEMY • LEARN THE SCIENCE • TRAIN RESPONSIBLY</footer>
+
+<script>
+const courses=[
+{
+title:"01. Human Anatomy",
+desc:"Understand the human muscular and skeletal systems.",
+topics:[
+["What is anatomy?","Anatomy is the study of the structure of the human body. It explains where muscles, bones, joints and organs are located."],
+["Major muscle groups","Pectoralis major: chest. Latissimus dorsi: back. Deltoids: shoulders. Biceps brachii: front of upper arm. Triceps brachii: back of upper arm. Quadriceps: front thigh. Hamstrings: back thigh. Gluteals: hip region. Gastrocnemius and soleus: calf."],
+["Types of muscles","Skeletal muscle is generally under voluntary control and produces body movement. Smooth muscle works in organs. Cardiac muscle forms the heart."],
+["Muscle actions","Concentric: muscle produces force while shortening. Eccentric: muscle produces force while lengthening. Isometric: muscle produces force without a major change in length."],
+["Joint basics","A joint connects bones. Examples include shoulder, elbow, hip and knee. Joints differ in their structure and range of movement."]
+]},
+{
+title:"02. Exercise Physiology",
+desc:"Understand what happens inside your body during exercise.",
+topics:[
+["What is exercise physiology?","It studies how the body responds and adapts to physical activity."],
+["Energy systems","ATP-PCr supports very short, high-intensity efforts. Anaerobic glycolysis contributes during demanding efforts. Oxidative metabolism supports sustained activity."],
+["Muscle adaptation","Resistance training can stimulate changes in muscle size, strength and neuromuscular coordination."],
+["Heart and lungs","The cardiovascular and respiratory systems work together to transport oxygen and support energy production."]
+]},
+{
+title:"03. Biomechanics",
+desc:"Learn how the body produces and controls movement.",
+topics:[
+["What is biomechanics?","The application of mechanical principles to biological movement."],
+["Planes of movement","Sagittal: forward and backward movements. Frontal: side-to-side movements. Transverse: rotational movements."],
+["Movement patterns","Squat, hinge, push, pull, carry and locomotion are fundamental movement patterns."],
+["Levers","Bones act as levers, joints as fulcrums and muscles provide force."],
+["Range of motion","Range of motion describes how far a joint can move. Appropriate movement depends on the individual and exercise."]
+]},
+{
+title:"04. Strength Training",
+desc:"Understand resistance training and strength development.",
+topics:[
+["Progressive overload","Training demands need to be adjusted gradually over time as the individual adapts. More weight is not the only way to progress."],
+["Training volume","Volume can be described in several ways, including sets, repetitions and total work."],
+["Training intensity","Intensity can describe the difficulty of an exercise relative to an individual's capacity."],
+["Training frequency","Frequency describes how often a muscle group or movement is trained."],
+["Rest periods","Rest allows partial recovery between demanding sets. Appropriate rest depends on the exercise and training goal."],
+["Training tempo","Tempo describes the speed of different phases of a repetition."]
+]},
+{
+title:"05. Exercise Technique",
+desc:"Understand proper movement and exercise execution.",
+topics:[
+["Squat mechanics","A squat involves coordinated movement of the hips, knees and ankles. Technique varies with individual anatomy and the squat variation."],
+["Push movements","Push exercises involve muscles such as the pectorals, triceps and deltoids."],
+["Pull movements","Pull exercises involve muscles such as the latissimus dorsi, rhomboids, trapezius and elbow flexors."],
+["Core function","The trunk muscles help transfer forces and control the position of the spine and pelvis."],
+["Technique principles","Use controlled movement, appropriate resistance and a comfortable range of motion."]
+]},
+{
+title:"06. Sports Nutrition",
+desc:"Study nutrition and its relationship with exercise.",
+topics:[
+["Macronutrients","Carbohydrates, proteins and fats provide energy and serve important biological functions."],
+["Protein","Protein supplies amino acids needed for tissue maintenance and repair."],
+["Carbohydrates","Carbohydrates are an important energy source, especially during demanding physical activity."],
+["Dietary fats","Fats support cell structure, hormone production and absorption of fat-soluble vitamins."],
+["Hydration","Water is important for temperature regulation, circulation and normal body function."]
+]},
+{
+title:"07. Recovery and Safety",
+desc:"Understand rest, adaptation and responsible exercise.",
+topics:[
+["Recovery","Recovery involves sleep, nutrition, rest and appropriate management of training demands."],
+["Sleep","Sleep supports normal physical and cognitive functioning and recovery."],
+["Overtraining","Excessive training demands without adequate recovery can contribute to persistent fatigue and declining performance."],
+["Injury prevention","Progress gradually, learn technique, use suitable equipment and avoid training through pain."],
+["When to stop","Stop exercise and seek appropriate medical assessment for unusual pain, faintness, chest discomfort or other concerning symptoms."]
+]},
+{
+title:"08. Personal Training and Coaching",
+desc:"Learn the foundations of responsible fitness coaching.",
+topics:[
+["Role of a trainer","A trainer teaches exercise technique, helps clients understand movement and supports safe training."],
+["Fitness assessment","Assessments should be relevant, respectful and appropriate to the person's age, ability and health."],
+["Communication","Listen carefully, explain clearly and give constructive feedback."],
+["Ethics","Respect privacy, avoid body shaming, maintain professional boundaries and work within your qualifications."],
+["Professional development","Continue studying anatomy, exercise science, first aid, research and practical coaching."]
+]}
+];
+
+let completed=JSON.parse(localStorage.getItem('fitnessDone')||'[]');
+let current=0;
+
+function tab(id,btn){
+ document.querySelectorAll('.lesson').forEach(x=>x.classList.remove('show'));
+ document.getElementById(id).classList.add('show');
+ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+ window.scrollTo(0,0);
+}
+
+function progress(){
+ let p=Math.round(completed.length/8*100);
+ document.getElementById('percent').textContent=p+'%';
+ document.getElementById('bar').style.width=p+'%';
+ document.getElementById('completed').textContent=completed.length+' of 8 modules completed';
+}
+
+function renderCourses(){
+ document.getElementById('courseList').innerHTML=courses.map((c,i)=>`
+ <div class="card">
+ <div class="small">MODULE ${i+1}</div>
+ <h3>${c.title}</h3><p>${c.desc}</p>
+ <button class="gold" onclick="openCourse(${i})">Study module →</button>
+ ${completed.includes(i)?'<span class="small"> ✓ Completed</span>':''}
+ </div>`).join('');
+}
+
+function openCourse(i){
+ current=i;
+ let c=courses[i];
+ document.getElementById('lessonContent').innerHTML=`
+ <h2>${c.title}</h2><p>${c.desc}</p>
+ ${c.topics.map((t,j)=>`
+ <div class="card"><h3>${j+1}. ${t[0]}</h3><p>${t[1]}</p></div>`).join('')}
+ <button class="gold" onclick="markComplete(${i})">Mark module complete ✓</button>`;
+ tab('lesson');
+}
+
+function markComplete(i){
+
