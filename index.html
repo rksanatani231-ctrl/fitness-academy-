@@ -253,3 +253,105 @@ function openCourse(i){
 
 function markComplete(i){
 
+  if (!completed.includes(i)) {
+    completed.push(i);
+    localStorage.setItem('fitnessDone', JSON.stringify(completed));
+  }
+  progress();
+  renderCourses();
+  tab('courses', document.querySelectorAll('nav button')[1]);
+}
+
+const exercises = [
+  ["Push-up", "Chest, triceps and shoulders", "Horizontal push"],
+  ["Squat", "Quadriceps and glutes", "Squat"],
+  ["Pull-up", "Back and biceps", "Vertical pull"],
+  ["Dumbbell Row", "Back and biceps", "Horizontal pull"],
+  ["Shoulder Press", "Shoulders and triceps", "Vertical push"],
+  ["Plank", "Core muscles", "Isometric stability"],
+  ["Biceps Curl", "Biceps brachii", "Elbow flexion"],
+  ["Glute Bridge", "Glutes and hamstrings", "Hip extension"]
+];
+
+function searchExercises() {
+  const q = document.getElementById('search').value.toLowerCase();
+  document.getElementById('exerciseList').innerHTML =
+    exercises.filter(e => e.join(' ').toLowerCase().includes(q))
+    .map(e => `<div class="card"><h3>${e[0]}</h3><p>Muscles: ${e[1]}</p><p>Pattern: ${e[2]}</p></div>`).join('');
+}
+
+const questions = [
+  {q:"Which muscle is primarily responsible for elbow flexion?", a:["Biceps brachii","Quadriceps","Gastrocnemius"], correct:0},
+  {q:"What does progressive overload mean?", a:["Gradually increasing training demands","Never resting","Always lifting maximum weight"], correct:0},
+  {q:"Which energy system supports very short explosive efforts?", a:["ATP-PCr","Oxidative only","Digestive system"], correct:0},
+  {q:"Which muscle group extends the knee?", a:["Quadriceps","Biceps","Triceps"], correct:0}
+];
+
+let quizIndex = 0;
+let quizScore = 0;
+
+function startQuiz() {
+  quizIndex = 0;
+  quizScore = 0;
+  showQuestion();
+}
+
+function showQuestion() {
+  if (quizIndex >= questions.length) {
+    document.getElementById('question').textContent = "Quiz completed!";
+    document.getElementById('answers').innerHTML = "";
+    document.getElementById('feedback').textContent =
+      "Your score: " + quizScore + "/" + questions.length;
+    document.getElementById('next').textContent = "Restart quiz";
+    return;
+  }
+
+  const q = questions[quizIndex];
+  document.getElementById('question').textContent = q.q;
+  document.getElementById('feedback').textContent = "";
+  document.getElementById('next').textContent = "Next question";
+
+  document.getElementById('answers').innerHTML = q.a.map((a,i) =>
+    `<button class="answer" onclick="checkAnswer(${i})">${a}</button>`
+  ).join('');
+}
+
+function checkAnswer(i) {
+  const q = questions[quizIndex];
+  const buttons = document.querySelectorAll('#answers button');
+
+  buttons.forEach(b => b.disabled = true);
+
+  if (i === q.correct) {
+    quizScore++;
+    document.getElementById('feedback').textContent = "Correct!";
+  } else {
+    document.getElementById('feedback').textContent =
+      "Correct answer: " + q.a[q.correct];
+  }
+
+  quizIndex++;
+}
+
+function resetProgress() {
+  if (!confirm("Reset all learning progress?")) return;
+  completed = [];
+  localStorage.removeItem('fitnessDone');
+  progress();
+  renderCourses();
+}
+
+document.getElementById('next').onclick = function() {
+  if (quizIndex >= questions.length) {
+    startQuiz();
+  } else {
+    showQuestion();
+  }
+};
+
+renderCourses();
+progress();
+searchExercises();
+ </script>
+</body>
+</html>
