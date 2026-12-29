@@ -1,11 +1,13 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090909">
 <title>Fitness Academy</title>
+<meta name="claude:search" content="A fitness learning website with eight lesson modules, an exercise library and a quiz. Visitors study lessons, answer questions and track progress. Dark design with gold accents.">
+<meta name="description" content="Free fitness lessons on anatomy, physiology, biomechanics, strength training, nutrition, recovery and coaching, with quizzes.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏋️</text></svg>">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090909;color:#eee;font-family:Arial,sans-serif}
@@ -28,7 +30,11 @@ ul{color:#bbb;line-height:1.9;padding-left:20px}
 .lesson{display:none}
 .lesson.show{display:block}
 .answer{display:block;width:100%;text-align:left;margin:8px 0}
-footer{text-align:center;color:#666;padding:30px;font-size:12px}
+footer{text-align:center;color:#999;padding:30px;font-size:12px}
+button:disabled{cursor:default}
+:focus-visible{outline:2px solid #e3c28c;outline-offset:2px}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav{top:env(safe-area-inset-top,0px)}
 </style>
 </head>
 <body>
@@ -62,7 +68,7 @@ footer{text-align:center;color:#666;padding:30px;font-size:12px}
  <div class="card">
   <h3>YOUR LEARNING PATH</h3>
   <p>Begin with anatomy, understand training principles, then study programming, nutrition and coaching.</p>
-  <button class="gold" onclick="tab('courses',document.querySelectorAll('nav button')[1])">Start learning →</button>
+  <button class="gold" onclick="go('courses')">Start learning →</button>
  </div>
  <div class="card">
   <h3>What you will master</h3>
@@ -82,13 +88,14 @@ footer{text-align:center;color:#666;padding:30px;font-size:12px}
 </section>
 
 <section id="lesson" class="lesson">
- <button onclick="tab('courses',document.querySelectorAll('nav button')[1])">← All courses</button>
+ <button onclick="go('courses')">← All courses</button>
  <div id="lessonContent"></div>
 </section>
 
 <section id="library" class="lesson">
  <h2>Exercise Knowledge Library</h2>
  <p>Search exercises and learn their movement patterns and primary muscles.</p>
+ <label for="search" class="small">Search exercises</label>
  <input id="search" placeholder="Search chest, squat, row..." oninput="searchExercises()">
  <div id="exerciseList"></div>
 </section>
@@ -212,16 +219,41 @@ topics:[
 ]}
 ];
 
-let completed=JSON.parse(localStorage.getItem('fitnessDone')||'[]');
+let completed=[];
+try{const v=JSON.parse(localStorage.getItem('fitnessPassed')||'[]');if(Array.isArray(v))completed=v;}catch(e){}
+function save(){try{localStorage.setItem('fitnessPassed',JSON.stringify(completed));}catch(e){}}
+
+// Each list: question, correct answer, two wrong answers. One list per module.
+const bank=[
+["Which muscle is primarily responsible for elbow flexion?","Biceps brachii","Quadriceps","Gastrocnemius"],
+["Which energy system supports very short explosive efforts?","ATP-PCr","Oxidative only","Digestive system"],
+["Which plane do rotational movements occur in?","Transverse","Sagittal","Frontal"],
+["What does progressive overload mean?","Gradually increasing training demands","Never resting","Always lifting maximum weight"],
+["Which muscle group extends the knee?","Quadriceps","Biceps","Triceps"],
+["Which nutrient supplies amino acids for tissue repair?","Protein","Water","Carbohydrate"],
+["What should you do if you feel chest discomfort while exercising?","Stop and seek medical assessment","Push through it","Add more weight"],
+["What should a trainer do?","Work within their qualifications","Comment on a client's body shape","Share client details"]
+];
 let current=0;
 
-function tab(id,btn){
+function shuffle(a){const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;}
+
+function show(id,navIndex){
  document.querySelectorAll('.lesson').forEach(x=>x.classList.remove('show'));
  document.getElementById(id).classList.add('show');
- document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
- if(btn)btn.classList.add('active');
+ document.querySelectorAll('nav button').forEach((x,i)=>x.classList.toggle('active',i===navIndex));
  window.scrollTo(0,0);
 }
+// The address after # decides what is shown, so Back and shared links work
+function route(){
+ const h=location.hash.slice(1), m=h.match(/^module-([1-8])$/);
+ if(m){openCourse(m[1]-1);return;}
+ const i=['home','courses','library','quiz','about'].indexOf(h);
+ show(i<0?'home':h,i<0?0:i);
+}
+function go(h){if(location.hash==='#'+h)route();else location.hash=h;}
+function tab(id){go(id);}
+window.addEventListener('hashchange',route);
 
 function progress(){
  let p=Math.round(completed.length/8*100);
@@ -235,7 +267,7 @@ function renderCourses(){
  <div class="card">
  <div class="small">MODULE ${i+1}</div>
  <h3>${c.title}</h3><p>${c.desc}</p>
- <button class="gold" onclick="openCourse(${i})">Study module →</button>
+ <button class="gold" onclick="go('module-${i+1}')">Study module →</button>
  ${completed.includes(i)?'<span class="small"> ✓ Completed</span>':''}
  </div>`).join('');
 }
@@ -247,111 +279,79 @@ function openCourse(i){
  <h2>${c.title}</h2><p>${c.desc}</p>
  ${c.topics.map((t,j)=>`
  <div class="card"><h3>${j+1}. ${t[0]}</h3><p>${t[1]}</p></div>`).join('')}
- <button class="gold" onclick="markComplete(${i})">Mark module complete ✓</button>`;
- tab('lesson');
-}
-
-function markComplete(i){
-
-  if (!completed.includes(i)) {
-    completed.push(i);
-    localStorage.setItem('fitnessDone', JSON.stringify(completed));
-  }
-  progress();
-  renderCourses();
-  tab('courses', document.querySelectorAll('nav button')[1]);
+ <div class="card"><h3>Module check</h3><p>${bank[i][0]}</p>
+ ${shuffle(bank[i].slice(1)).map(o=>`<button class="answer">${o}</button>`).join('')}
+ <p id="check" role="status">${completed.includes(i)?'✓ Module completed':'Answer correctly to complete this module.'}</p></div>`;
+ document.querySelectorAll('#lessonContent .answer').forEach(btn=>btn.onclick=()=>{
+  const ok=btn.textContent===bank[i][1];
+  if(ok&&!completed.includes(i)){completed.push(i);save();progress();renderCourses();}
+  document.getElementById('check').textContent=ok?'Correct! Module completed ✓':'Not quite. Read the lesson and try again.';
+ });
+ show('lesson',1);
 }
 
 const exercises = [
-  ["Push-up", "Chest, triceps and shoulders", "Horizontal push"],
-  ["Squat", "Quadriceps and glutes", "Squat"],
-  ["Pull-up", "Back and biceps", "Vertical pull"],
-  ["Dumbbell Row", "Back and biceps", "Horizontal pull"],
-  ["Shoulder Press", "Shoulders and triceps", "Vertical push"],
-  ["Plank", "Core muscles", "Isometric stability"],
-  ["Biceps Curl", "Biceps brachii", "Elbow flexion"],
-  ["Glute Bridge", "Glutes and hamstrings", "Hip extension"]
+ ["Push-up","Chest, triceps and shoulders","Horizontal push","Hands slightly wider than shoulders. Lower your chest with a straight body, then press up.","Sagging hips or half range."],
+ ["Squat","Quadriceps and glutes","Squat","Feet about shoulder width. Bend hips and knees, keep heels down, then stand.","Heels lifting or knees caving in."],
+ ["Pull-up","Back and biceps","Vertical pull","Hang with straight arms. Pull your elbows down until your chin clears the bar.","Swinging or cutting the range short."],
+ ["Dumbbell Row","Back and biceps","Horizontal pull","Support one hand, keep your back flat and pull the weight toward your hip.","Twisting the trunk or jerking the weight."],
+ ["Shoulder Press","Shoulders and triceps","Vertical push","Start at shoulder height, brace and press overhead.","Over-arching the lower back."],
+ ["Plank","Core muscles","Isometric stability","Elbows under shoulders. Hold a straight line and keep breathing.","Hips dropping or holding your breath."],
+ ["Biceps Curl","Biceps brachii","Elbow flexion","Keep elbows by your sides, curl up and lower slowly.","Swinging the body."],
+ ["Glute Bridge","Glutes and hamstrings","Hip extension","Lie with knees bent. Push through your heels and lift your hips.","Arching the back instead of using the hips."]
 ];
 
 function searchExercises() {
-  const q = document.getElementById('search').value.toLowerCase();
-  document.getElementById('exerciseList').innerHTML =
-    exercises.filter(e => e.join(' ').toLowerCase().includes(q))
-    .map(e => `<div class="card"><h3>${e[0]}</h3><p>Muscles: ${e[1]}</p><p>Pattern: ${e[2]}</p></div>`).join('');
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  const found = exercises.filter(e => e.slice(0,3).join(' ').toLowerCase().includes(q));
+  document.getElementById('exerciseList').innerHTML = found.length
+    ? found.map(e => `<div class="card"><h3>${e[0]}</h3><p>Muscles: ${e[1]}<br>Pattern: ${e[2]}</p><p>How: ${e[3]}</p><p>Common mistake: ${e[4]}</p></div>`).join('')
+    : '<p>No exercises found. Try "chest", "squat" or "pull".</p>';
 }
 
-const questions = [
-  {q:"Which muscle is primarily responsible for elbow flexion?", a:["Biceps brachii","Quadriceps","Gastrocnemius"], correct:0},
-  {q:"What does progressive overload mean?", a:["Gradually increasing training demands","Never resting","Always lifting maximum weight"], correct:0},
-  {q:"Which energy system supports very short explosive efforts?", a:["ATP-PCr","Oxidative only","Digestive system"], correct:0},
-  {q:"Which muscle group extends the knee?", a:["Quadriceps","Biceps","Triceps"], correct:0}
-];
-
-let quizIndex = 0;
-let quizScore = 0;
-
-function startQuiz() {
-  quizIndex = 0;
-  quizScore = 0;
-  showQuestion();
-}
-
-function showQuestion() {
-  if (quizIndex >= questions.length) {
-    document.getElementById('question').textContent = "Quiz completed!";
-    document.getElementById('answers').innerHTML = "";
-    document.getElementById('feedback').textContent =
-      "Your score: " + quizScore + "/" + questions.length;
-    document.getElementById('next').textContent = "Restart quiz";
-    return;
+let quiz=[], quizIndex=0, quizScore=0, answered=false;
+const el=id=>document.getElementById(id);
+function startQuiz(){quiz=shuffle(bank);quizIndex=0;quizScore=0;showQuestion();}
+function showQuestion(){
+  el('score').textContent='';
+  if(quizIndex>=quiz.length){
+    el('question').textContent='Quiz completed!';el('answers').innerHTML='';
+    el('feedback').textContent='Your score: '+quizScore+'/'+quiz.length;
+    el('next').textContent='Restart quiz';el('next').disabled=false;
+    el('next').onclick=startQuiz;return;
   }
-
-  const q = questions[quizIndex];
-  document.getElementById('question').textContent = q.q;
-  document.getElementById('feedback').textContent = "";
-  document.getElementById('next').textContent = "Next question";
-
-  document.getElementById('answers').innerHTML = q.a.map((a,i) =>
-    `<button class="answer" onclick="checkAnswer(${i})">${a}</button>`
-  ).join('');
+  const q=quiz[quizIndex];answered=false;
+  el('question').textContent=(quizIndex+1)+'/'+quiz.length+'. '+q[0];
+  el('feedback').textContent='';
+  el('next').textContent=quizIndex===quiz.length-1?'See result':'Next question';
+  el('next').disabled=true;
+  el('next').onclick=()=>{quizIndex++;showQuestion();};
+  el('answers').innerHTML=shuffle(q.slice(1)).map(o=>`<button class="answer">${o}</button>`).join('');
+  document.querySelectorAll('#answers button').forEach(b=>b.onclick=()=>checkAnswer(b.textContent));
 }
-
-function checkAnswer(i) {
-  const q = questions[quizIndex];
-  const buttons = document.querySelectorAll('#answers button');
-
-  buttons.forEach(b => b.disabled = true);
-
-  if (i === q.correct) {
-    quizScore++;
-    document.getElementById('feedback').textContent = "Correct!";
-  } else {
-    document.getElementById('feedback').textContent =
-      "Correct answer: " + q.a[q.correct];
-  }
-
-  quizIndex++;
+function checkAnswer(a){
+  if(answered)return;answered=true;
+  const right=quiz[quizIndex][1];
+  if(a===right)quizScore++;
+  el('feedback').textContent=a===right?'Correct!':'Correct answer: '+right;
+  document.querySelectorAll('#answers button').forEach(b=>b.disabled=true);
+  el('next').disabled=false;
 }
 
 function resetProgress() {
-  if (!confirm("Reset all learning progress?")) return;
+  const rb=document.querySelector('#about > button');
+  if(!rb.dataset.sure){rb.dataset.sure='1';rb.textContent='Tap again to reset';return;}
+  delete rb.dataset.sure;rb.textContent='Reset learning progress';
   completed = [];
-  localStorage.removeItem('fitnessDone');
+  save();
   progress();
   renderCourses();
 }
-
-document.getElementById('next').onclick = function() {
-  if (quizIndex >= questions.length) {
-    startQuiz();
-  } else {
-    showQuestion();
-  }
-};
 
 renderCourses();
 progress();
 searchExercises();
+route();
  </script>
 </body>
 </html>
